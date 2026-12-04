@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamForge — Practice Question Paper Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a href="#" class="brand" id="brandHome" aria-label="ExamForge Home">
+          <span class="brand-mark" aria-hidden="true">EF</span>
+          <span class="brand-name">ExamForge</span>
+        </a>
+        <span class="divider-v" aria-hidden="true"></span>
+        <nav class="nav-tabs" aria-label="Primary Navigation">
+          <button class="nav-tab active" data-view="forge" type="button">Paper Forge</button>
+          <button class="nav-tab" data-view="vault" type="button">
+            Paper Vault
+            <span class="nav-count" id="navPaperCount">0</span>
+          </button>
+          <button class="nav-tab" data-view="bank" type="button">
+            Question Bank
+            <span class="nav-count" id="navQuestionCount">0</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="db-pill" title="Connected to local SQLite database">
+          <span class="status-dot"></span>
+          <span>SQLite Connected</span>
+        </div>
+        <button class="btn btn-top-ghost btn-sm" id="openSettingsBtn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>API Settings</span>
+          <span class="api-indicator" id="apiIndicator"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- VIEW 1: PAPER FORGE -->
+    <section class="view active" id="view-forge">
+      <div class="page-header no-print">
+        <div>
+          <h1 class="page-title">Practice Question Paper Studio</h1>
+          <p class="page-subtitle">Paste a plain syllabus, upload lecture PDFs (or combine both), and forge a print-ready university exam paper with marking scheme.</p>
+        </div>
+        <div class="header-controls">
+          <label for="sampleSelect" class="sr-only">Load sample syllabus</label>
+          <select id="sampleSelect" class="select-input">
+            <option value="">Load a sample syllabus...</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="forge-grid">
+        <!-- LEFT PANEL: SYLLABUS & PDF UPLOAD -->
+        <div class="panel no-print">
+          <div class="panel-header">
+            <span class="panel-label">Syllabus &amp; Lecture Material</span>
+            <span class="mono-meta" id="sourceWordMeta">0 words</span>
+          </div>
+
+          <div class="panel-body">
+            <div class="row-title-code">
+              <div class="field-group">
+                <label class="field-label" for="paperTitle">Subject / Paper Title <span class="opt-tag">Optional</span></label>
+                <input type="text" id="paperTitle" class="text-input" placeholder="e.g., Operating Systems — Mid-Term" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="courseCode">Course Code</label>
+                <input type="text" id="courseCode" class="text-input mono-input" value="CS-301" placeholder="CS-301" />
+              </div>
+            </div>
+
+            <div class="controls-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="examType">Exam Pattern</label>
+                <select id="examType" class="select-input full-width">
+                  <option value="Mid-Term">Mid-Term Exam</option>
+                  <option value="Final Exam">Final University Exam</option>
+                  <option value="Unit Test">Unit Test</option>
+                  <option value="Quick Quiz">Practice Quiz</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="difficulty">Difficulty</label>
+                <select id="difficulty" class="select-input full-width">
+                  <option value="Foundational">Foundational</option>
+                  <option value="Balanced" selected>Balanced</option>
+                  <option value="Challenging">Challenging</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="controls-grid-2">
+              <div class="field-group">
+                <label class="field-label" for="totalMarks">Total Marks</label>
+                <select id="totalMarks" class="select-input full-width">
+                  <option value="25">25 Marks (8 Qs)</option>
+                  <option value="50" selected>50 Marks (11 Qs)</option>
+                  <option value="100">100 Marks (20 Qs)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="duration">Time Allowed</label>
+                <select id="duration" class="select-input full-width">
+                  <option value="45 Minutes">45 Minutes</option>
+                  <option value="90 Minutes" selected>90 Minutes</option>
+                  <option value="2 Hours">2 Hours</option>
+                  <option value="3 Hours">3 Hours</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- LECTURE PDF / TXT UPLOAD DROPZONE -->
+            <div class="field-group">
+              <label class="field-label">Upload Lecture PDFs / Notes <span class="opt-tag">Optional · Multiple PDFs supported</span></label>
+              <div class="dropzone" id="pdfDropzone" tabindex="0" role="button" aria-label="Upload lecture PDF or TXT files">
+                <input type="file" id="pdfInput" accept=".pdf,.txt,.md" multiple hidden />
+                <div class="dropzone-prompt">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                    <line x1="9" y1="15" x2="15" y2="15"></line>
+                  </svg>
+                  <div>
+                    <strong>Click to add lecture PDFs</strong> or drag &amp; drop here
+                    <div class="dropzone-sub">Extracts text automatically via pypdf — works alongside pasted syllabus below</div>
+                  </div>
+                </div>
+              </div>
+              <ul class="file-chip-list hidden" id="fileChipList"></ul>
+            </div>
+
+            <!-- PLAIN SYLLABUS TEXTAREA -->
+            <div class="field-group flex-grow">
+              <label class="field-label" for="syllabusInput">Plain Syllabus / Key Topics <span class="opt-tag">Optional if PDF uploaded</span></label>
+              <textarea
+                id="syllabusInput"
+                class="textarea-input"
+                rows="8"
+                placeholder="Paste your unit-wise syllabus, chapter bullets, or exam focus areas here..."
+              ></textarea>
+            </div>
+
+            <div class="form-error hidden" id="formError"></div>
+          </div>
+
+          <div class="panel-footer">
+            <button class="btn btn-ghost btn-sm" id="clearBtn" type="button">Clear</button>
+            <div class="footer-right">
+              <span class="shortcut-hint">Ctrl + Enter</span>
+              <button class="btn btn-emerald" id="generateBtn" type="button">
+                <span class="btn-label">Forge Question Paper</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL: FORMATTED UNIVERSITY QUESTION PAPER -->
+        <div class="panel paper-panel">
+          <div class="panel-header no-print">
+            <span class="panel-label">Practice Question Paper</span>
+            <div class="output-toolbar hidden" id="outputToolbar">
+              <button class="icon-btn" id="starCurrentBtn" title="Bookmark paper" type="button" aria-label="Bookmark paper">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+              </button>
+              <button class="btn btn-outline btn-xs" id="toggleKeyBtn" type="button">Show Answer Key</button>
+              <button class="btn btn-ghost btn-xs" id="exportMdBtn" type="button">Export .md</button>
+              <button class="btn btn-emerald btn-xs" id="printPaperBtn" type="button">Print / PDF</button>
+            </div>
+          </div>
+
+          <div class="progress-bar hidden no-print" id="loadingBar">
+            <div class="progress-bar-fill"></div>
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state no-print" id="outputEmpty">
+            <div class="empty-rule"></div>
+            <h2 class="empty-title">Ready to set your exam</h2>
+            <p class="empty-copy">
+              Paste a course syllabus, attach lecture PDFs, or choose a sample subject above. ExamForge builds a sectioned question paper (MCQs, Short Answers, Long Answers) with a hidden answer key and saves every question to SQLite.
+            </p>
+            <ol class="empty-steps">
+              <li><span>01</span> Upload lecture PDFs and/or paste syllabus units</li>
+              <li><span>02</span> Choose marks (25 / 50 / 100), pattern, and difficulty</li>
+              <li><span>03</span> Practice, reveal the marking scheme, or print as PDF</li>
+            </ol>
+          </div>
+
+          <!-- Rendered Academic Exam Paper -->
+          <div class="panel-body hidden" id="outputContent">
+            <div class="engine-notice hidden no-print" id="engineNotice">
+              Running in Local Fallback Mode (offline topic parser). Add a free Gemini API key in <strong>API Settings</strong> for deep syllabus-grounded questions.
+            </div>
+
+            <article class="exam-sheet" id="examSheet">
+              <header class="exam-sheet-header">
+                <div class="exam-meta-top">
+                  <span class="mono-meta" id="outCourseCode">CS-301</span>
+                  <span class="mono-meta" id="outExamType">MID-TERM EXAM</span>
+                  <span class="mono-meta" id="outDifficulty">BALANCED</span>
+                </div>
+                <h2 class="exam-sheet-title" id="outTitle">Practice Question Paper</h2>
+                <div class="exam-meta-bar">
+                  <span><strong>Time Allowed:</strong> <span id="outDuration">90 Minutes</span></span>
+                  <span><strong>Maximum Marks:</strong> <span id="outMarks">50</span></span>
+                </div>
+                <div class="exam-sources hidden" id="outSourcesBox">
+                  <strong>Source Material:</strong> <span id="outSources"></span>
+                </div>
+                <div class="exam-instructions">
+                  <strong>General Instructions:</strong>
+                  <ul id="outInstructions"></ul>
+                </div>
+              </header>
+
+              <div class="exam-sections" id="outSections"></div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PAPER VAULT -->
+    <section class="view no-print" id="view-vault">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Paper Vault</h1>
+          <p class="page-subtitle">Browse, search, and reopen every practice question paper stored in your SQLite database.</p>
+        </div>
+        <div class="stats-inline">
+          <div class="stat-item">
+            <span class="stat-num" id="statTotalPapers">0</span>
+            <span class="stat-caption">Papers</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-num" id="statStarredPapers">0</span>
+            <span class="stat-caption">Bookmarked</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="search" id="vaultSearch" class="text-input search-input" placeholder="Search subject titles, course codes, or syllabus text..." />
+        <select id="vaultTypeFilter" class="select-input">
+          <option value="All">All Exam Patterns</option>
+          <option value="Mid-Term">Mid-Term</option>
+          <option value="Final Exam">Final Exam</option>
+          <option value="Unit Test">Unit Test</option>
+          <option value="Quick Quiz">Quick Quiz</option>
+        </select>
+        <label class="checkbox-pill">
+          <input type="checkbox" id="vaultStarredOnly" />
+          <span>Bookmarked only</span>
+        </label>
+      </div>
+
+      <div class="panel">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 38px;"></th>
+                <th>Question Paper</th>
+                <th>Pattern</th>
+                <th>Marks</th>
+                <th>Questions</th>
+                <th>Created</th>
+                <th class="align-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="vaultTableBody"></tbody>
+          </table>
+        </div>
+        <div class="table-empty hidden" id="vaultEmpty">
+          No saved papers match your filter. Generate a practice paper in the Paper Forge to archive it here.
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: QUESTION BANK -->
+    <section class="view no-print" id="view-bank">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Question Bank</h1>
+          <p class="page-subtitle">Every individual question across your generated papers, searchable by topic or format in SQLite.</p>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="search" id="bankSearch" class="text-input search-input" placeholder="Search questions, topics, or answer keys..." />
+        <select id="bankTypeFilter" class="select-input">
+          <option value="All">All Question Types</option>
+          <option value="MCQ">MCQ</option>
+          <option value="Short Answer">Short Answer</option>
+          <option value="Long Answer">Long Answer</option>
+        </select>
+      </div>
+
+      <div class="bank-grid" id="bankGrid"></div>
+      <div class="panel table-empty hidden" id="bankEmpty">
+        No questions recorded yet. Forge a question paper to populate your Question Bank.
+      </div>
+    </section>
+  </main>
+
+  <!-- API SETTINGS MODAL -->
+  <div class="modal-backdrop hidden no-print" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="settingsTitle">API Configuration</h2>
+        <button class="icon-btn" id="closeSettingsBtn" type="button" aria-label="Close settings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">
+          Enter your Google Gemini API key to generate deep, syllabus-specific exam papers (<code>gemini-3.5-flash-lite</code>). Stored only in this browser's local storage.
+        </p>
+        <div class="server-key-note hidden" id="serverKeyNote">
+          A Gemini API key is already configured in the server's <code>.env</code> file. Entering a key below will override it for this session.
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="apiKeyInput">Gemini API Key</label>
+          <input type="password" id="apiKeyInput" class="text-input" placeholder="AIza..." autocomplete="off" />
+        </div>
+        <p class="modal-hint">
+          Leave blank to use the built-in offline topic parser during Wi-Fi-free demos.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost btn-sm" id="clearApiKeyBtn" type="button">Remove Key</button>
+        <button class="btn btn-emerald btn-sm" id="saveApiKeyBtn" type="button">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden no-print" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
